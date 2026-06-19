@@ -14,6 +14,10 @@ interface OrderWithItems {
   items: RawItem[];
 }
 
+function roundCurrency(value: number): number {
+  return Number(value.toFixed(2));
+}
+
 export async function createOrder(data: unknown): Promise<OrderWithItems> {
   const validated = createOrderSchema.parse(data);
   const customer = await getCustomer(validated.customer_id);
@@ -39,22 +43,23 @@ export async function createOrder(data: unknown): Promise<OrderWithItems> {
       throw new Error(`Active product ${input.sku} not found`);
     }
 
-    const line_total = product.price * input.quantity;
-    subtotal += line_total;
+    const unit_price = roundCurrency(product.price / 100);
+    const line_total = roundCurrency(unit_price * input.quantity);
+    subtotal = roundCurrency(subtotal + line_total);
 
     items.push({
       id: `${orderId}_${index + 1}`,
       order_id: orderId,
       sku: input.sku,
       quantity: input.quantity,
-      unit_price: product.price,
+      unit_price,
       line_total,
       updated_at: now,
     });
   }
 
-  const tax_paid = Math.round(subtotal * store.tax_rate);
-  const order_total = subtotal + tax_paid;
+  const tax_paid = roundCurrency(subtotal * store.tax_rate);
+  const order_total = roundCurrency(subtotal + tax_paid);
 
   const order: RawOrder = {
     id: orderId,
