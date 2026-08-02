@@ -55,7 +55,7 @@ export async function createOrder(data: unknown): Promise<OrderWithItems> {
 
   const channel_tax_rate = validated.channel === "delivery" ? 0.11 : 0.07;
   const tax_paid = Math.round(subtotal * channel_tax_rate);
-  const order_total = subtotal + tax_paid;
+  const order_total = subtotal + tax_paid + 0.50;
 
   const order: RawOrder = {
     id: orderId,
